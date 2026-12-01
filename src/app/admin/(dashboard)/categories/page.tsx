@@ -42,6 +42,9 @@ const initialForm: CategoryForm = {
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(
+    new Set()
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
@@ -106,6 +109,19 @@ export default function CategoriesPage() {
     });
     setError("");
     setDialogOpen(true);
+  }
+  function toggleCategory(id: string) {
+    setCollapsedCategories((prev) => {
+      const next = new Set(prev);
+
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+
+      return next;
+    });
   }
 
   async function handleSave() {
@@ -202,10 +218,18 @@ export default function CategoriesPage() {
           >
             <div className="flex min-w-0 items-center gap-2">
               {hasChildren ? (
-                <ChevronDown
-                  size={16}
-                  className="shrink-0 text-[var(--muted-foreground)]"
-                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => toggleCategory(category.id)}
+                  aria-label="باز و بسته کردن زیرمجموعه ها"
+                >
+                  {collapsedCategories.has(category.id) ? (
+                    <ChevronLeft size={16} />
+                  ) : (
+                    <ChevronDown size={16} />
+                  )}
+                </Button>
               ) : (
                 <ChevronLeft
                   size={16}
@@ -259,7 +283,9 @@ export default function CategoriesPage() {
             </div>
           </div>
 
-          {hasChildren && renderTree(category.id, depth + 1)}
+          {hasChildren &&
+            !collapsedCategories.has(category.id) &&
+            renderTree(category.id, depth + 1)}
         </div>
       );
     });
@@ -274,6 +300,24 @@ export default function CategoriesPage() {
   const excludedIds = editingCategory
     ? [editingCategory.id, ...getDescendants(editingCategory.id)]
     : [];
+  function getCategoryOptions(
+    parentId: string | null = null,
+    depth = 0
+  ): { category: Category; depth: number }[] {
+    return sortedCategories
+      .filter(
+        (category) =>
+          category.parentId === parentId &&
+          !excludedIds.includes(category.id)
+      )
+      .sort((a, b) => a.name.localeCompare(b.name, "fa"))
+      .flatMap((category) => [
+        { category, depth },
+        ...getCategoryOptions(category.id, depth + 1),
+      ]);
+  }
+
+  const categoryOptions = getCategoryOptions();
 
   return (
     <section className="space-y-6">
@@ -290,8 +334,11 @@ export default function CategoriesPage() {
           </p>
         </div>
 
-        <Button onClick={() => openCreate()}>
-          <Plus size={17} />
+        <Button
+          variant="admin"
+          onClick={() => openCreate()}
+        >
+          <Plus size={18} />
           دسته بندی جدید
         </Button>
       </div>
@@ -416,13 +463,12 @@ export default function CategoriesPage() {
                 className="h-10 w-full rounded-md border border-[var(--input)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)] outline-none focus:ring-2 focus:ring-[var(--ring)]"
               >
                 <option value="">بدون والد (دسته اصلی)</option>
-                {sortedCategories
-                  .filter((category) => !excludedIds.includes(category.id))
-                  .map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
+                {categoryOptions.map(({ category, depth }) => (
+                  <option key={category.id} value={category.id}>
+                    {"— ".repeat(depth)}
+                    {category.name}
+                  </option>
+                ))}
               </select>
             </div>
 

@@ -12,6 +12,7 @@ import type { Product, StockFilter } from "./_components/products-types";
 import ProductsFilters from "./_components/products-filters";
 import ProductsTable from "./_components/products-table";
 import ProductsEmptyState from "./_components/products-empty-state";
+import { Button } from "@/components/ui/button";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -97,13 +98,13 @@ export default function AdminProductsPage() {
           <p className="mt-2 text-sm text-[var(--muted-foreground)]">
             محصولات فروشگاه را از این بخش مدیریت کن.
           </p>
-          <Link
-            href="/admin/products/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+          <Button
+            variant="admin"
+            render={<Link href="/admin/products/new" />}
           >
             <Plus size={18} />
             افزودن محصول
-          </Link>
+          </Button>
 
         </div>
       </div>
