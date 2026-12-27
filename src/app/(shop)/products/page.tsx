@@ -236,7 +236,7 @@ export default function ProductsPage() {
                     <div className="mb-5 flex items-center justify-between gap-3">
                         <h2 className="font-semibold text-foreground">
                             {selectedCategory
-                                ? mainCategories.find((c) => c.id === selectedCategory)?.name
+                                ? categories.find((c) => c.id === selectedCategory)?.name
                                 : "تمام محصولات"}
                         </h2>
 

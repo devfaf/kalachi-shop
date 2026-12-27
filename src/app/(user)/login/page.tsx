@@ -15,8 +15,21 @@ import { createClient } from "@/lib/supabase-browser";
 type AuthMode = "login" | "signup";
 type AuthTab = "user" | "admin";
 
-const DEMO_EMAIL = "demo@kalachi.test";
-const DEMO_PASSWORD = "258036";
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "";
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "";
+const HAS_DEMO_ACCOUNT = Boolean(DEMO_EMAIL && DEMO_PASSWORD);
+
+function getSafeNextPath(): string | null {
+    if (typeof window === "undefined") return null;
+
+    const next = new URLSearchParams(window.location.search).get("next");
+
+    if (!next || !next.startsWith("/") || next.startsWith("//")) {
+        return null;
+    }
+
+    return next;
+}
 
 export default function UserLoginPage() {
     const [activeTab, setActiveTab] = useState<AuthTab>("user");
@@ -90,7 +103,7 @@ export default function UserLoginPage() {
                 }
 
                 if (data.session) {
-                    router.replace("/auth/redirect");
+                    router.replace(getSafeNextPath() ?? "/auth/redirect");
                     router.refresh();
                     return;
                 }
@@ -115,7 +128,7 @@ export default function UserLoginPage() {
                 return;
             }
 
-            router.replace("/auth/redirect");
+            router.replace(getSafeNextPath() ?? "/auth/redirect");
             router.refresh();
 
         } catch {
@@ -278,13 +291,15 @@ export default function UserLoginPage() {
                                     ورود با حساب واقعی یا نمایشی
                                 </p>
 
-                                <button
-                                    type="button"
-                                    onClick={fillDemoCredentials}
-                                    className="text-xs font-medium text-[#8469FF] transition-opacity hover:opacity-75"
-                                >
-                                    استفاده از حساب Demo
-                                </button>
+                                {HAS_DEMO_ACCOUNT && (
+                                    <button
+                                        type="button"
+                                        onClick={fillDemoCredentials}
+                                        className="text-xs font-medium text-[#8469FF] transition-opacity hover:opacity-75"
+                                    >
+                                        استفاده از حساب Demo
+                                    </button>
+                                )}
                             </div>
                         )}
                     </div>

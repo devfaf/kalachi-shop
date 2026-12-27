@@ -10,7 +10,7 @@ import type { ExistingImage, InitialProduct } from "./productFormTypes";
 
 import {
     productFormSchema,
-    productImagesSchema,
+    productNewImagesSchema,
 } from "@/lib/validations/product";
 
 const emptyForm: ProductFormData = {
@@ -233,7 +233,18 @@ export function useProductForm({ role, productId }: Props) {
                 );
             }
 
-            const imageValidation = productImagesSchema.safeParse(
+            const totalImageCount =
+                existingImages.length + formData.images.length;
+
+            if (totalImageCount < 1) {
+                throw new Error("انتخاب حداقل یک تصویر الزامی است.");
+            }
+
+            if (totalImageCount > 8) {
+                throw new Error("حداکثر ۸ تصویر برای هر محصول مجاز است.");
+            }
+
+            const imageValidation = productNewImagesSchema.safeParse(
                 formData.images
             );
 

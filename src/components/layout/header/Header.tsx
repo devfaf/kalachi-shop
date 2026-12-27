@@ -16,14 +16,14 @@ const Header = () => {
       {/* ================= TOP HEADER ================= */}
       <div className="flex py-2 lg:py-0 lg:min-h-[105px] items-center gap-4 px-4 md:px-6">
         {/* Logo + Search + Location (Desktop) */}
-        <div className="hidden h-20 min-w-0 flex-1 items-center gap-2 md:flex">
+        <div className="hidden h-20 min-w-0 flex-1 items-center gap-2 lg:flex">
           <Logo />
           <Search />
           <Location />
         </div>
 
         {/* Other Actions (Desktop) */}
-        <div className="hidden shrink-0 items-center gap-4 pl-4 md:flex">
+        <div className="hidden shrink-0 items-center gap-4 pl-4 lg:flex">
           <Contact />
           <DistanceLine />
           <Auth />
@@ -36,7 +36,7 @@ const Header = () => {
       </div>
 
       {/* ================= NAVIGATION ================= */}
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <Navigation />
       </div>
     </header>

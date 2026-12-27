@@ -15,7 +15,7 @@ const navItems = [
     { id: "home", label: "خانه", icon: FiHome, href: "/" },
     { id: "categories", label: "دسته‌بندی‌ها", icon: FiGrid, href: "/categories" },
     { id: "cart", label: "سبد خرید", icon: FiShoppingCart, href: "/cart" },
-    { id: "articles", label: "مقالات", icon: FiFileText, href: "/articles" },
+    { id: "articles", label: "مقالات", icon: FiFileText, href: "/blog" },
     { id: "account", label: "حساب کاربری", icon: FiUser, href: "/account" },
 ];
 

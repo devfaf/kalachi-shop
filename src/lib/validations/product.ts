@@ -50,4 +50,10 @@ export const productImagesSchema = z
         )
     )
     .min(1, "انتخاب حداقل یک تصویر الزامی است.")
-    .max(8, "حداکثر ۸ تصویر برای هر محصول مجاز است.")
+    .max(8, "حداکثر ۸ تصویر برای هر محصول مجاز است.");
+
+// Existing images are validated separately from newly uploaded files so
+// editing a product does not require uploading a replacement image.
+export const productNewImagesSchema = z
+    .array(productImagesSchema.element)
+    .max(8, "حداکثر ۸ تصویر برای هر محصول مجاز است.");
