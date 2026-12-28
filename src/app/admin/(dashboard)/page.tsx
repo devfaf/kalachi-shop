@@ -1,5 +1,6 @@
 
 import {
+  ClipboardList,
   LayoutDashboard,
   Package,
   Tags,
@@ -20,6 +21,12 @@ const sections = [
     description: "مدیریت دسته‌بندی‌های محصولات",
     icon: Tags,
     href: "/admin/categories",
+  },
+  {
+    title: "مدیریت سفارش‌ها",
+    description: "بررسی سفارش‌ها و پیگیری وضعیت ارسال",
+    icon: ClipboardList,
+    href: "/admin/orders",
   },
   {
     title: "کمپین شگفت‌انگیز",
@@ -47,7 +54,7 @@ export default function AdminPage() {
         </p>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {sections.map(({ title, description, icon: Icon, href }) => (
           <Link
             key={href}

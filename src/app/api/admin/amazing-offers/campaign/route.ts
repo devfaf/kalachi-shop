@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+
+import { AMAZING_OFFER_DURATION_HOURS } from "@/lib/amazingOffers";
 import { getCurrentUserRole } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 // دریافت اطلاعات کمپین برای پنل ادمین
 export async function GET() {
   const role = await getCurrentUserRole();
 
-  if (role !== "ADMIN") {
+  if (role !== "ADMIN" && role !== "DEMO") {
     return NextResponse.json(
       { error: "شما اجازه دسترسی به این بخش را ندارید." },
       { status: 403 }
@@ -50,16 +52,24 @@ export async function POST(request: Request) {
       autoRenew,
     } = body;
 
-    const allowedDurations = [12, 24, 48, 72];
-
     if (
       !startsAt ||
-      !allowedDurations.includes(durationHours) ||
+      !AMAZING_OFFER_DURATION_HOURS.includes(durationHours) ||
       typeof isActive !== "boolean" ||
-      typeof autoRenew !== "boolean"
+      typeof autoRenew !== "boolean" ||
+      (name !== undefined && typeof name !== "string")
     ) {
       return NextResponse.json(
         { error: "اطلاعات کمپین معتبر نیست." },
+        { status: 400 }
+      );
+    }
+
+    const trimmedName = typeof name === "string" ? name.trim() : "";
+
+    if (trimmedName.length > 100) {
+      return NextResponse.json(
+        { error: "نام کمپین بیش از حد طولانی است." },
         { status: 400 }
       );
     }
@@ -83,7 +93,7 @@ export async function POST(request: Request) {
       });
 
     const campaignData = {
-      name: name?.trim() || "شگفت‌انگیز کالاچی",
+      name: trimmedName || "شگفت‌انگیز کالاچی",
       startsAt: startDate,
       endsAt: endDate,
       durationHours,

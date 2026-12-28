@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
+import { cancelOrderAndRestoreStock } from "@/lib/orders";
 
 const ZARINPAL_REQUEST_URL =
     "https://sandbox.zarinpal.com/pg/v4/payment/request.json";
@@ -10,39 +11,6 @@ const ZARINPAL_START_PAY_URL =
     "https://sandbox.zarinpal.com/pg/StartPay";
 
 const MAX_PAYMENT_AMOUNT = 200_000_000;
-
-async function cancelOrderAndRestoreStock(orderId: string) {
-    await prisma.$transaction(async (tx) => {
-        const cancelled = await tx.order.updateMany({
-            where: {
-                id: orderId,
-                status: "PENDING",
-            },
-            data: {
-                status: "CANCELLED",
-            },
-        });
-
-        if (cancelled.count !== 1) return;
-
-        const items = await tx.orderItem.findMany({
-            where: { orderId },
-            select: {
-                productId: true,
-                quantity: true,
-            },
-        });
-
-        for (const item of items) {
-            await tx.product.update({
-                where: { id: item.productId },
-                data: {
-                    stock: { increment: item.quantity },
-                },
-            });
-        }
-    });
-}
 
 export async function POST(request: NextRequest) {
     try {

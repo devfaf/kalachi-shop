@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import {
+  ClipboardList,
   LayoutDashboard,
   Package,
   Tags,
@@ -16,6 +17,7 @@ const menuItems = [
   { label: "داشبورد", href: "/admin", icon: LayoutDashboard },
   { label: "محصولات", href: "/admin/products", icon: Package },
   { label: "دسته‌بندی‌ها", href: "/admin/categories", icon: Tags },
+  { label: "سفارش‌ها", href: "/admin/orders", icon: ClipboardList },
   {
     label: "کمپین شگفت‌انگیز",
     href: "/admin/amazing-offers",

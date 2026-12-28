@@ -14,76 +14,70 @@ type Campaign = {
   endsAt: string;
 };
 
-type OfferProduct = {
-  id: string;
-  slug: string;
-  persianName: string;
-  englishName: string;
-  price: number;
-  originalPrice: number;
-  images: {
-    url: string;
-    sortOrder: number;
-  }[];
-};
-
 const AmazingOffers = () => {
   const [products, setProducts] = useState<ProductCardData[]>([]);
   const [loading, setLoading] = useState(true);
   const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
   const [campaign, setCampaign] = useState<Campaign | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    let cancelled = false;
+
+    async function fetchOfferData() {
       try {
-        const response = await fetch("/api/products/amazing-offers");
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch products");
-        }
-
-        const data: ProductCardData[] = await response.json();
-        setProducts(data);
-      } catch (error) {
-        console.error("Error fetching offer products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
-  // Timer
-  useEffect(() => {
-    const fetchCampaign = async () => {
-      try {
-        const response = await fetch(
+        const campaignResponse = await fetch(
           "/api/products/amazing-offers/campaign"
         );
 
-        if (!response.ok) {
+        if (!campaignResponse.ok) {
           throw new Error("Failed to fetch campaign");
         }
 
-        const data = await response.json();
-        setCampaign(data);
-      } catch (error) {
-        console.error("Error fetching campaign:", error);
-      }
-    };
+        const campaignData: Campaign | null =
+          await campaignResponse.json();
 
-    fetchCampaign();
+        if (cancelled) return;
+
+        setCampaign(campaignData);
+
+        if (!campaignData) return;
+
+        const productsResponse = await fetch("/api/products/amazing-offers");
+
+        if (!productsResponse.ok) {
+          throw new Error("Failed to fetch offer products");
+        }
+
+        const productsData: ProductCardData[] =
+          await productsResponse.json();
+
+        if (cancelled) return;
+
+        setProducts(productsData);
+      } catch (error) {
+        console.error("Error fetching amazing offers:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void fetchOfferData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
+    if (!campaign) return;
+
     const timer = setInterval(() => {
       setNow(Date.now());
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [campaign]);
 
   const timeLeft = campaign
     ? Math.max(0, Math.floor((new Date(campaign.endsAt).getTime() - now) / 1000))
@@ -93,6 +87,8 @@ const AmazingOffers = () => {
   const minutes = Math.floor((timeLeft % 3600) / 60);
   const seconds = timeLeft % 60;
   const formatTime = (value: number) => String(value).padStart(2, "0");
+
+  if (!campaign) return null;
 
   return (
     <section className="bg-primary text-primary-foreground py-4">

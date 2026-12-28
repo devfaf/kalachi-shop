@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { cancelOrderAndRestoreStock } from "@/lib/orders";
 
 const ZARINPAL_VERIFY_URL =
     "https://sandbox.zarinpal.com/pg/v4/payment/verify.json";
@@ -168,39 +169,4 @@ export async function GET(request: NextRequest) {
             new URL(`${RESULT_URL}?status=error`, request.url)
         );
     }
-}
-
-
-async function cancelOrderAndRestoreStock(orderId: string) {
-    await prisma.$transaction(async (tx) => {
-        const cancelled = await tx.order.updateMany({
-            where: {
-                id: orderId,
-                status: "PENDING",
-            },
-            data: {
-                status: "CANCELLED",
-            },
-        });
-
-        // اگر قبلا لغو شده یا پرداخت شده، موجودی برنگردد.
-        if (cancelled.count !== 1) return;
-
-        const items = await tx.orderItem.findMany({
-            where: { orderId },
-            select: {
-                productId: true,
-                quantity: true,
-            },
-        });
-
-        for (const item of items) {
-            await tx.product.update({
-                where: { id: item.productId },
-                data: {
-                    stock: { increment: item.quantity },
-                },
-            });
-        }
-    });
 }

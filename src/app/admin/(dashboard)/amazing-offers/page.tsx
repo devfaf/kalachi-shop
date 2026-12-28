@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Sparkles } from "lucide-react";
-import { Clock, CalendarDays, RefreshCw } from "lucide-react";
+import { Save, Sparkles, Clock, CalendarDays, RefreshCw } from "lucide-react";
+
+import OfferProductsPicker from "./_components/offerProductsPicker";
 
 function formatDateTimeLocal(date: string | Date) {
     const value = new Date(date);
@@ -26,6 +27,9 @@ export default function AmazingOffersPage() {
     } | null>(null);
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
+    const [role, setRole] = useState<"" | "ADMIN" | "DEMO" | "USER">("");
+
+    const canEdit = role === "ADMIN";
 
     const calculatedEndAt = startsAt
         ? new Date(
@@ -38,11 +42,13 @@ export default function AmazingOffersPage() {
         type: "active" | "autoRenew",
         value: boolean
     ) {
+        if (!canEdit) return;
+
         setPendingChange({ type, value });
     }
 
     function confirmToggleChange() {
-        if (!pendingChange) return;
+        if (!pendingChange || !canEdit) return;
 
         if (pendingChange.type === "active") {
             setIsActive(pendingChange.value);
@@ -58,6 +64,8 @@ export default function AmazingOffersPage() {
     }
 
     async function handleSave() {
+        if (!canEdit) return;
+
         setSaving(true);
         setMessage("");
 
@@ -128,6 +136,35 @@ export default function AmazingOffersPage() {
         fetchCampaign();
     }, []);
 
+    useEffect(() => {
+        let cancelled = false;
+
+        async function loadRole() {
+            try {
+                const response = await fetch("/api/auth/role");
+                if (!response.ok) return;
+
+                const data = await response.json();
+
+                if (!cancelled) {
+                    setRole(
+                        data.role === "ADMIN" || data.role === "DEMO"
+                            ? data.role
+                            : "USER"
+                    );
+                }
+            } catch (error) {
+                console.error("Failed to fetch role:", error);
+            }
+        }
+
+        void loadRole();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     if (loading) {
         return <p className="text-sm text-[var(--muted-foreground)]">در حال دریافت اطلاعات...</p>;
     }
@@ -148,6 +185,13 @@ export default function AmazingOffersPage() {
                     تنظیم زمان، وضعیت و تمدید کمپین فروش ویژه
                 </p>
             </div>
+
+            {role === "DEMO" && (
+                <p className="max-w-3xl rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-6 text-amber-700 dark:text-amber-400">
+                    شما با دسترسی نمایشی (DEMO) وارد شده‌اید؛ امکان تغییر
+                    تنظیمات کمپین و محصولات شگفت‌انگیز وجود ندارد.
+                </p>
+            )}
 
             <section className="max-w-3xl rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6">
                 <div className="mb-6 flex items-center gap-2">
@@ -224,10 +268,11 @@ export default function AmazingOffersPage() {
                             <input
                                 type="checkbox"
                                 checked={isActive}
+                                disabled={!canEdit}
                                 onChange={(e) =>
                                     requestToggleChange("active", e.target.checked)
                                 }
-                                className="size-5 accent-[var(--primary)]"
+                                className="size-5 accent-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
                             />
                         </label>
 
@@ -244,10 +289,11 @@ export default function AmazingOffersPage() {
                             <input
                                 type="checkbox"
                                 checked={autoRenew}
+                                disabled={!canEdit}
                                 onChange={(e) =>
                                     requestToggleChange("autoRenew", e.target.checked)
                                 }
-                                className="size-5 accent-[var(--primary)]"
+                                className="size-5 accent-[var(--primary)] disabled:cursor-not-allowed disabled:opacity-50"
                             />
                         </label>
                     </div>
@@ -262,7 +308,7 @@ export default function AmazingOffersPage() {
                     <button
                         type="button"
                         onClick={handleSave}
-                        disabled={saving}
+                        disabled={saving || !canEdit}
                         className="flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <Save size={18} />
@@ -270,6 +316,9 @@ export default function AmazingOffersPage() {
                     </button>
                 </div>
             </section>
+
+            <OfferProductsPicker role={role} />
+
             {pendingChange && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xl">
