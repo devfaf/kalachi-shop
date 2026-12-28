@@ -3,6 +3,7 @@ export const footerData = [
     title: "راهنمای خرید",
     links: [
       { title: "نحوه ثبت سفارش", href: "/faq" },
+      { title: "پیگیری سفارش", href: "/track-your-order" },
       { title: "رویه ارسال سفارش", href: "/faq" },
       { title: "شیوه‌های پرداخت", href: "/faq" },
       { title: "رویه‌های بازگرداندن کالا", href: "/faq" },

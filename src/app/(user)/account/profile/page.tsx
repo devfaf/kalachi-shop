@@ -1,7 +1,7 @@
-
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 import { UserRound, Mail } from "lucide-react";
+import ProfileForm from "./_components/ProfileForm";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -28,7 +28,7 @@ export default async function ProfilePage() {
         </h1>
 
         <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-          اطلاعات حساب کاربری خودت رو مشاهده کن.
+          اطلاعات حساب کاربری خود را مشاهده و ویرایش کنید.
         </p>
       </div>
 
@@ -60,6 +60,10 @@ export default async function ProfilePage() {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="border-t border-[var(--border)] pt-5">
+          <ProfileForm initialName={name} />
         </div>
       </section>
     </div>
